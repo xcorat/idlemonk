@@ -38,7 +38,6 @@
 	function handleOverclockSuccess() {
 		overclockPulse = true;
 		setTimeout(() => { overclockPulse = false; }, 300);
-		toast.success('Overclock engaged — +0.5 speed');
 	}
 	
 	// Fabricate handler - opens menu
@@ -67,6 +66,7 @@
 	function handleUpgradeApply(upgradeId: string) {
 		if (upgradeId === 'speed') {
 			handleOverclockSuccess();
+			toast.success('Overclock engaged — +0.5 speed');
 		}
 	}
 	
@@ -122,7 +122,6 @@
 	bind:visible={upgradesMenuVisible}
 	onClose={() => upgradesMenuVisible = false}
 	onApply={handleUpgradeApply}
-	onSuccess={handleOverclockSuccess}
 	onError={(msg) => {
 		overclockShake = true;
 		setTimeout(() => { overclockShake = false; }, 500);
