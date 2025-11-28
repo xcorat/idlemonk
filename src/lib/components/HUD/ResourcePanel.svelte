@@ -1,94 +1,43 @@
 <script lang="ts">
 	import gameStore from '$lib/store/gameStore';
+	import { Card, CardContent } from '$lib/components/ui/card';
 
 	// Subscribe to store for reactive updates
 	$: resources = $gameStore.resources;
 </script>
 
-<div class="resource-panel">
-	<div class="resource-card lumina" role="region" aria-label="Lumina resource count">
-		<span class="resource-label">LUMINA</span>
-		<span class="resource-value" aria-live="polite">{resources.lumina.toLocaleString()}</span>
-	</div>
+<div class="absolute left-5 top-5 flex flex-col gap-3 pointer-events-auto max-sm:left-2.5 max-sm:top-2.5">
+	<Card
+		class="min-w-[150px] border-l-4 border-l-[#45a29e] bg-[#0b0c10]/80 px-5 py-3 shadow-sm transition-transform hover:translate-x-0.5 max-sm:min-w-[120px] max-sm:px-4 max-sm:py-2.5"
+		role="region"
+		aria-label="Lumina resource count"
+	>
+		<CardContent class="flex flex-col gap-0 p-0">
+			<span class="text-xs uppercase tracking-wide text-[#c5c6c7]/80">LUMINA</span>
+			<span
+				class="mt-1 font-['Courier_New',monospace] text-[28px] font-bold text-[#45a29e] max-sm:text-2xl"
+				aria-live="polite"
+			>
+				{resources.lumina.toLocaleString()}
+			</span>
+		</CardContent>
+	</Card>
+
 	{#if resources.nebula > 0}
-		<div class="resource-card nebula" role="region" aria-label="Nebula resource count">
-			<span class="resource-label">NEBULA</span>
-			<span class="resource-value" aria-live="polite">{resources.nebula.toLocaleString()}</span>
-		</div>
+		<Card
+			class="min-w-[150px] border-l-4 border-l-[#9b59b6] bg-[#0b0c10]/80 px-5 py-3 shadow-sm transition-transform hover:translate-x-0.5 max-sm:min-w-[120px] max-sm:px-4 max-sm:py-2.5"
+			role="region"
+			aria-label="Nebula resource count"
+		>
+			<CardContent class="flex flex-col gap-0 p-0">
+				<span class="text-xs uppercase tracking-wide text-[#c5c6c7]/80">NEBULA</span>
+				<span
+					class="mt-1 font-['Courier_New',monospace] text-[28px] font-bold text-[#9b59b6] max-sm:text-2xl"
+					aria-live="polite"
+				>
+					{resources.nebula.toLocaleString()}
+				</span>
+			</CardContent>
+		</Card>
 	{/if}
 </div>
-
-<style>
-	.resource-panel {
-		position: absolute;
-		top: 20px;
-		left: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		pointer-events: auto;
-	}
-
-	.resource-card {
-		background: rgba(11, 12, 16, 0.8);
-		padding: 12px 20px;
-		border-radius: 4px;
-		display: flex;
-		flex-direction: column;
-		min-width: 150px;
-		border-left: 3px solid;
-		transition: transform 0.2s ease;
-	}
-
-	.resource-card:hover {
-		transform: translateX(2px);
-	}
-
-	.resource-card.lumina {
-		border-left-color: #45a29e;
-	}
-
-	.resource-card.nebula {
-		border-left-color: #9b59b6;
-	}
-
-	.resource-label {
-		font-size: 12px;
-		color: #c5c6c7;
-		opacity: 0.8;
-		letter-spacing: 1px;
-		text-transform: uppercase;
-	}
-
-	.resource-value {
-		font-size: 28px;
-		font-weight: bold;
-		margin-top: 4px;
-		font-family: 'Courier New', monospace;
-	}
-
-	.resource-card.lumina .resource-value {
-		color: #45a29e;
-	}
-
-	.resource-card.nebula .resource-value {
-		color: #9b59b6;
-	}
-
-	/* Mobile viewport */
-	@media (max-width: 900px) {
-		.resource-panel {
-			top: 10px;
-			left: 10px;
-		}
-
-		.resource-card {
-			min-width: 120px;
-			padding: 10px 16px;
-		}
-
-		.resource-value {
-			font-size: 24px;
-		}
-	}
-</style>

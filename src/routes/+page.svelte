@@ -6,6 +6,7 @@
 	import backgroundImage from '../assets/background_img.png';
 </script>
 
+
 <div class="game-container">
 	<!-- Background Layer -->
 	<div class="background" style="background-image: url({backgroundImage})"></div>
@@ -30,12 +31,16 @@
 		left: 0;
 		width: 100vw;
 		height: 100vh;
-		overflow: hidden;
+		overflow-y: auto;
+		overflow-x: hidden;
+		-webkit-overflow-scrolling: touch;
+		overscroll-behavior: contain;
+		scrollbar-gutter: stable;
 		font-family: 'Courier New', monospace;
 	}
 
 	.background {
-		position: absolute;
+		position: fixed;
 		top: 0;
 		left: 0;
 		width: 100%;
@@ -48,17 +53,19 @@
 	}
 
 	.canvas-layer {
-		position: absolute;
-		top: 0;
-		left: 0;
+		position: relative;
 		width: 100%;
-		height: 100%;
+		height: auto;
+		display: flex;
+		justify-content: center;
 		z-index: 1;
-		pointer-events: none;
+		pointer-events: auto;
 	}
 
 	.hud {
-		position: relative;
+		position: fixed;
+		top: 0;
+		left: 0;
 		width: 100%;
 		height: 100%;
 		z-index: 2;

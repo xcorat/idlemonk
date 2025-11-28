@@ -1,17 +1,21 @@
 <script lang="ts">
 	import gameStore from '$lib/store/gameStore';
+	import { Button } from '$lib/components/ui/button';
+	import { Sheet, SheetHeader, SheetContent, SheetTitle } from '$lib/components/ui/sheet';
+	import { Badge } from '$lib/components/ui/badge';
 
 	// Subscribe to store for reactive updates
-	$: state = $gameStore;
-	$: drones = state.drones;
-	$: mines = state.mines;
+	let gameState = $derived($gameStore);
+	let drones = $derived(gameState.drones);
+	let mines = $derived(gameState.mines);
+	let viewport = $derived(gameState.viewport);
 
 	// Base coordinates (fixed position from GameCanvas.svelte)
 	const BASE_X = 450;
 	const BASE_Y = 1400;
 
 	// Panel open/closed state
-	let isOpen = false;
+	let isOpen = $state(false);
 
 	function togglePanel() {
 		isOpen = !isOpen;
@@ -25,16 +29,17 @@
 	}
 </script>
 
-<div class="debug-container">
+<div class="absolute right-5 top-5 z-[100] pointer-events-auto max-sm:right-2.5 max-sm:top-2.5">
 	<!-- Toggle Button -->
-	<button
-		class="debug-toggle"
-		class:open={isOpen}
-		on:click={togglePanel}
-		on:keydown={handleKeyDown}
+	<Button
+		size="icon"
+		class="size-12 rounded-full border-2 border-[#45a29e] bg-[#0b0c10]/90 text-[#45a29e] shadow-md transition-all hover:scale-105 hover:bg-[#45a29e]/20 hover:shadow-[0_0_20px_rgba(69,162,158,0.4)] active:scale-95 data-[open=true]:border-[#66c2bf] data-[open=true]:bg-[#45a29e]/30 max-sm:size-11"
+		onclick={togglePanel}
+		onkeydown={handleKeyDown}
 		aria-label="Toggle debug info panel"
 		aria-expanded={isOpen}
 		title="Debug Info"
+		data-open={isOpen}
 	>
 		<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 			<path
@@ -42,265 +47,80 @@
 				fill="currentColor"
 			/>
 		</svg>
-	</button>
+	</Button>
 
 	<!-- Debug Panel -->
-	{#if isOpen}
-		<div class="debug-panel" role="region" aria-label="Debug information panel">
-			<div class="panel-header">
-				<h3>Debug Info</h3>
+	<Sheet bind:open={isOpen} side="right" class="w-80 max-h-[600px] bg-[#0b0c10]/95 border-2 border-[#45a29e] max-sm:w-[calc(100vw-20px)] max-sm:max-h-[400px]">
+		<SheetHeader class="border-b border-[#45a29e] bg-[#45a29e]/20">
+			<SheetTitle class="text-base font-bold uppercase tracking-wide text-[#45a29e]">
+				Debug Info
+			</SheetTitle>
+		</SheetHeader>
+
+		<SheetContent class="scrollbar-thin scrollbar-track-black/20 scrollbar-thumb-[#45a29e]/50 hover:scrollbar-thumb-[#45a29e]/70">
+			<!-- Viewport Pan -->
+			<div class="mb-5">
+				<h4 class="mb-2.5 text-[13px] uppercase tracking-wider text-[#c5c6c7]/90">Viewport</h4>
+				<div class="mb-1 flex items-center gap-2 rounded-sm bg-white/[0.03] px-2 py-1.5 font-['Courier_New',monospace] text-xs">
+					<span class="min-w-[110px] shrink-0 text-[#c5c6c7]/80 max-sm:min-w-[90px]">Pan Offset:</span>
+					<span class="min-w-[90px] font-bold text-white max-sm:min-w-[70px] max-sm:text-[11px]">
+						({Math.round(viewport.panX)}, {Math.round(viewport.panY)})
+					</span>
+				</div>
 			</div>
 
-			<div class="panel-content">
-				<!-- Base Coordinates -->
-				<div class="section">
-					<h4>Base</h4>
-					<div class="coord-item">
-						<span class="coord-label">Position:</span>
-						<span class="coord-value">({BASE_X}, {BASE_Y})</span>
+			<!-- Base Coordinates -->
+			<div class="mb-5">
+				<h4 class="mb-2.5 text-[13px] uppercase tracking-wider text-[#c5c6c7]/90">Base</h4>
+				<div class="mb-1 flex items-center gap-2 rounded-sm bg-white/[0.03] px-2 py-1.5 font-['Courier_New',monospace] text-xs">
+					<span class="min-w-[110px] shrink-0 text-[#c5c6c7]/80 max-sm:min-w-[90px]">Position:</span>
+					<span class="min-w-[90px] font-bold text-white max-sm:min-w-[70px] max-sm:text-[11px]">
+						({BASE_X}, {BASE_Y})
+					</span>
+				</div>
+			</div>
+
+			<!-- Mines Coordinates -->
+			<div class="mb-5">
+				<h4 class="mb-2.5 text-[13px] uppercase tracking-wider text-[#c5c6c7]/90">
+					Mines ({mines.length})
+				</h4>
+				{#each mines as mine}
+					<div class="mb-1 flex items-center gap-2 rounded-sm bg-white/[0.03] px-2 py-1.5 font-['Courier_New',monospace] text-xs">
+						<span class="min-w-[110px] shrink-0 text-[#c5c6c7]/80 max-sm:min-w-[90px]">{mine.id}:</span>
+						<span class="min-w-[90px] font-bold text-white max-sm:min-w-[70px] max-sm:text-[11px]">
+							({mine.x}, {mine.y})
+						</span>
+						<Badge
+							variant="outline"
+							class="whitespace-nowrap rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider {mine.type === 'lumina' ? 'border-[#45a29e]/30 bg-[#45a29e]/30 text-[#45a29e]' : 'border-[#9b59b6]/30 bg-[#9b59b6]/30 text-[#9b59b6]'}"
+						>
+							{mine.type}
+						</Badge>
 					</div>
-				</div>
-
-				<!-- Mines Coordinates -->
-				<div class="section">
-					<h4>Mines ({mines.length})</h4>
-					{#each mines as mine}
-						<div class="coord-item">
-							<span class="coord-label">{mine.id}:</span>
-							<span class="coord-value">({mine.x}, {mine.y})</span>
-							<span class="coord-type" class:lumina={mine.type === 'lumina'} class:nebula={mine.type === 'nebula'}>
-								{mine.type}
-							</span>
-						</div>
-					{/each}
-				</div>
-
-				<!-- Drones/Transporters Coordinates -->
-				<div class="section">
-					<h4>Transporters ({drones.length})</h4>
-					{#each drones as drone}
-						<div class="coord-item">
-							<span class="coord-label">{drone.id}:</span>
-							<span class="coord-value">({Math.round(drone.x)}, {Math.round(drone.y)})</span>
-							<span class="coord-state">{drone.state}</span>
-						</div>
-					{/each}
-				</div>
+				{/each}
 			</div>
-		</div>
-	{/if}
+
+			<!-- Drones/Transporters Coordinates -->
+			<div class="mb-0">
+				<h4 class="mb-2.5 text-[13px] uppercase tracking-wider text-[#c5c6c7]/90">
+					Transporters ({drones.length})
+				</h4>
+				{#each drones as drone}
+					<div class="mb-1 flex items-center gap-2 rounded-sm bg-white/[0.03] px-2 py-1.5 font-['Courier_New',monospace] text-xs">
+						<span class="min-w-[110px] shrink-0 text-[#c5c6c7]/80 max-sm:min-w-[90px]">{drone.id}:</span>
+						<span class="min-w-[90px] font-bold text-white max-sm:min-w-[70px] max-sm:text-[11px]">
+							({Math.round(drone.x)}, {Math.round(drone.y)})
+						</span>
+						<Badge
+							variant="outline"
+							class="whitespace-nowrap rounded-sm border-[#45a29e]/20 bg-[#45a29e]/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#45a29e]"
+						>
+							{drone.state}
+						</Badge>
+					</div>
+				{/each}
+			</div>
+		</SheetContent>
+	</Sheet>
 </div>
-
-<style>
-	.debug-container {
-		position: absolute;
-		top: 20px;
-		right: 20px;
-		pointer-events: auto;
-		z-index: 100;
-	}
-
-	.debug-toggle {
-		background: rgba(11, 12, 16, 0.9);
-		border: 2px solid #45a29e;
-		border-radius: 50%;
-		width: 48px;
-		height: 48px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		cursor: pointer;
-		color: #45a29e;
-		transition: all 0.2s ease;
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-	}
-
-	.debug-toggle:hover {
-		background: rgba(69, 162, 158, 0.2);
-		box-shadow: 0 0 20px rgba(69, 162, 158, 0.4);
-		transform: scale(1.05);
-	}
-
-	.debug-toggle:active {
-		transform: scale(0.95);
-	}
-
-	.debug-toggle:focus-visible {
-		outline: 2px solid #45a29e;
-		outline-offset: 2px;
-	}
-
-	.debug-toggle.open {
-		background: rgba(69, 162, 158, 0.3);
-		border-color: #66c2bf;
-	}
-
-	.debug-panel {
-		position: absolute;
-		top: 60px;
-		right: 0;
-		width: 320px;
-		max-height: 600px;
-		background: rgba(11, 12, 16, 0.95);
-		border: 2px solid #45a29e;
-		border-radius: 4px;
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-		overflow: hidden;
-		animation: slide-in 0.2s ease-out;
-	}
-
-	.panel-header {
-		background: rgba(69, 162, 158, 0.2);
-		padding: 12px 16px;
-		border-bottom: 1px solid #45a29e;
-	}
-
-	.panel-header h3 {
-		margin: 0;
-		font-size: 16px;
-		font-weight: bold;
-		color: #45a29e;
-		text-transform: uppercase;
-		letter-spacing: 1px;
-	}
-
-	.panel-content {
-		padding: 16px;
-		max-height: 540px;
-		overflow-y: auto;
-	}
-
-	.section {
-		margin-bottom: 20px;
-	}
-
-	.section:last-child {
-		margin-bottom: 0;
-	}
-
-	.section h4 {
-		margin: 0 0 10px 0;
-		font-size: 13px;
-		color: #c5c6c7;
-		text-transform: uppercase;
-		letter-spacing: 0.5px;
-		opacity: 0.9;
-	}
-
-	.coord-item {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		padding: 6px 8px;
-		margin-bottom: 4px;
-		background: rgba(255, 255, 255, 0.03);
-		border-radius: 2px;
-		font-size: 12px;
-		font-family: 'Courier New', monospace;
-	}
-
-	.coord-label {
-		color: #c5c6c7;
-		opacity: 0.8;
-		min-width: 110px;
-		flex-shrink: 0;
-	}
-
-	.coord-value {
-		color: #ffffff;
-		font-weight: bold;
-		min-width: 90px;
-	}
-
-	.coord-type {
-		padding: 2px 6px;
-		border-radius: 2px;
-		font-size: 10px;
-		text-transform: uppercase;
-		font-weight: bold;
-		letter-spacing: 0.5px;
-	}
-
-	.coord-type.lumina {
-		background: rgba(69, 162, 158, 0.3);
-		color: #45a29e;
-	}
-
-	.coord-type.nebula {
-		background: rgba(155, 89, 182, 0.3);
-		color: #9b59b6;
-	}
-
-	.coord-state {
-		padding: 2px 6px;
-		border-radius: 2px;
-		font-size: 10px;
-		text-transform: uppercase;
-		font-weight: bold;
-		letter-spacing: 0.5px;
-		background: rgba(69, 162, 158, 0.2);
-		color: #45a29e;
-		white-space: nowrap;
-	}
-
-	/* Custom scrollbar */
-	.panel-content::-webkit-scrollbar {
-		width: 6px;
-	}
-
-	.panel-content::-webkit-scrollbar-track {
-		background: rgba(0, 0, 0, 0.2);
-	}
-
-	.panel-content::-webkit-scrollbar-thumb {
-		background: rgba(69, 162, 158, 0.5);
-		border-radius: 3px;
-	}
-
-	.panel-content::-webkit-scrollbar-thumb:hover {
-		background: rgba(69, 162, 158, 0.7);
-	}
-
-	@keyframes slide-in {
-		from {
-			opacity: 0;
-			transform: translateY(-10px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	/* Mobile viewport */
-	@media (max-width: 900px) {
-		.debug-container {
-			top: 10px;
-			right: 10px;
-		}
-
-		.debug-toggle {
-			width: 44px;
-			height: 44px;
-		}
-
-		.debug-panel {
-			width: calc(100vw - 20px);
-			right: -10px;
-			max-height: 400px;
-		}
-
-		.panel-content {
-			max-height: 340px;
-		}
-
-		.coord-label {
-			min-width: 90px;
-		}
-
-		.coord-value {
-			min-width: 70px;
-			font-size: 11px;
-		}
-	}
-</style>

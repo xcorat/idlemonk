@@ -45,10 +45,10 @@ describe('gameStore', () => {
 			expect(state.config.droneCapacity).toBe(10);
 		});
 
-		it('should have 3 mines (2 lumina, 1 nebula)', () => {
+		it('should have 5 mines (2 lumina, 1 nebula, 1 alloy, 1 aether)', () => {
 			expect(1).toBeTruthy();
 			const state = get(gameStore);
-			expect(state.mines).toHaveLength(3);
+			expect(state.mines).toHaveLength(5);
 			const luminaMines = state.mines.filter((m) => m.type === 'lumina');
 			const nebulaMines = state.mines.filter((m) => m.type === 'nebula');
 			expect(luminaMines).toHaveLength(2);
