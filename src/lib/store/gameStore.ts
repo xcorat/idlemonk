@@ -13,11 +13,13 @@ import { writable, derived, get } from 'svelte/store';
 // Types
 // ============================================================================
 
-export type ResourceType = 'lumina' | 'nebula';
+export type ResourceType = 'lumina' | 'nebula' | 'alloy' | 'aether';
 
 export interface Resources {
 	lumina: number;
 	nebula: number;
+	alloy: number;
+	aether: number;
 }
 
 export interface Config {
@@ -50,6 +52,13 @@ export interface GameState {
 	config: Config;
 	mines: Mine[];
 	drones: Drone[];
+	viewport: {
+		panX: number;
+		panY: number;
+	};
+	ui: {
+		isMenuOpen: boolean;
+	};
 }
 
 // ============================================================================
@@ -64,7 +73,9 @@ const FABRICATE_COST = 100;
 const initialState: GameState = {
 	resources: {
 		lumina: 150, // Start with enough for testing
-		nebula: 0
+		nebula: 0,
+		alloy: 0,
+		aether: 0
 	},
 	config: {
 		droneSpeed: 1.0,
@@ -94,6 +105,23 @@ const initialState: GameState = {
 			type: 'nebula',
 			color: 0x9b59b6 // Nebula Purple
 		}
+		,
+		// 1 Alloy mine (slow/day-scale)
+		{
+			id: 'mine-alloy-1',
+			x: 150,
+			y: 300,
+			type: 'alloy',
+			color: 0xb0b0b0 // Alloy gray
+		},
+		// 1 Aether node (very rare)
+		{
+			id: 'mine-aether-1',
+			x: 800,
+			y: 200,
+			type: 'aether',
+			color: 0x88ccff // Aether blue-ish
+		}
 	],
 	drones: [
 		// Initial 2-3 drones
@@ -121,7 +149,14 @@ const initialState: GameState = {
 			targetMineId: 'mine-nebula-1',
 			payload: 0
 		}
-	]
+	],
+	viewport: {
+		panX: 0,
+		panY: 0
+	},
+	ui: {
+		isMenuOpen: false
+	}
 };
 
 // ============================================================================
@@ -192,10 +227,20 @@ export function depositResource(type: ResourceType, amount: number): void {
  * Deduct resources from the base
  * Returns true if successful, false if insufficient resources
  */
-export function deductResources(lumina: number = 0, nebula: number = 0): boolean {
+export function deductResources(
+	lumina: number = 0,
+	nebula: number = 0,
+	alloy: number = 0,
+	aether: number = 0
+): boolean {
 	const state = get(gameStore);
 
-	if (state.resources.lumina < lumina || state.resources.nebula < nebula) {
+	if (
+		state.resources.lumina < lumina ||
+		state.resources.nebula < nebula ||
+		state.resources.alloy < alloy ||
+		state.resources.aether < aether
+	) {
 		return false;
 	}
 
@@ -203,7 +248,9 @@ export function deductResources(lumina: number = 0, nebula: number = 0): boolean
 		const newState = { ...state };
 		newState.resources = {
 			lumina: state.resources.lumina - lumina,
-			nebula: state.resources.nebula - nebula
+			nebula: state.resources.nebula - nebula,
+			alloy: state.resources.alloy - alloy,
+			aether: state.resources.aether - aether
 		};
 		return newState;
 	});
@@ -310,6 +357,28 @@ export function updateDrone(droneId: string, updates: Partial<Drone>): void {
 export function getMineById(mineId: string): Mine | undefined {
 	const state = get(gameStore);
 	return state.mines.find((mine) => mine.id === mineId);
+}
+
+/**
+ * Update viewport pan position
+ */
+export function updateViewport(panX: number, panY: number): void {
+	gameStore.update((state) => {
+		const newState = { ...state };
+		newState.viewport = { panX, panY };
+		return newState;
+	});
+}
+
+/**
+ * Set menu open state
+ */
+export function setMenuOpen(isOpen: boolean): void {
+	gameStore.update((state) => {
+		const newState = { ...state };
+		newState.ui = { ...state.ui, isMenuOpen: isOpen };
+		return newState;
+	});
 }
 
 /**
