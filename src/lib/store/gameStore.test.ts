@@ -226,16 +226,16 @@ describe('gameStore', () => {
 			depositResource('lumina', 1000);
 			
 			// Use fabricateDrone which properly updates the store between spawns
-			fabricateDrone(); // drone-4 should go to mine 0 (3 % 3 = 0)
-			fabricateDrone(); // drone-5 should go to mine 1 (4 % 3 = 1)
-			fabricateDrone(); // drone-6 should go to mine 2 (5 % 3 = 2)
-			fabricateDrone(); // drone-7 should go to mine 0 (6 % 3 = 0) - wraps around
+			fabricateDrone(); // drone-4 should go to mine 3 (3 % 5 = 3) - alloy
+			fabricateDrone(); // drone-5 should go to mine 4 (4 % 5 = 4) - aether
+			fabricateDrone(); // drone-6 should go to mine 0 (5 % 5 = 0) - lumina-1
+			fabricateDrone(); // drone-7 should go to mine 1 (6 % 5 = 1) - lumina-2
 
 			const drones = get(gameStore).drones;
-			expect(drones[3]?.targetMineId).toBe(mines[0].id);
-			expect(drones[4]?.targetMineId).toBe(mines[1].id);
-			expect(drones[5]?.targetMineId).toBe(mines[2].id);
-			expect(drones[6]?.targetMineId).toBe(mines[0].id); // Wraps around
+			expect(drones[3]?.targetMineId).toBe(mines[3].id);
+			expect(drones[4]?.targetMineId).toBe(mines[4].id);
+			expect(drones[5]?.targetMineId).toBe(mines[0].id);
+			expect(drones[6]?.targetMineId).toBe(mines[1].id); // Wraps around
 		});
 	});
 
